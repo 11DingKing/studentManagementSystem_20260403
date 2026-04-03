@@ -12,7 +12,7 @@ server:
 spring:
   application:
     name: student-management-system
-  
+
   # Thymeleaf 配置
   thymeleaf:
     prefix: classpath:/templates/
@@ -20,18 +20,19 @@ spring:
     mode: HTML
     encoding: UTF-8
     cache: false
-  
+
   # 数据源配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://122.51.35.172:13306/student_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true&connectionCollation=utf8mb4_unicode_ci
     username: root
     password: 4G3BDeD8RsWtPf4Z
-  
+
   # 静态资源
   web:
     resources:
       static-locations: classpath:/static/
+    static-locations: classpath:/static/
   
   # 消息编码
   messages:
