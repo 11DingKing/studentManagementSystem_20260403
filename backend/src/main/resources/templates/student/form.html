@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${student.id != null ? '编辑学生' : '添加学生'} + ' - 学生管理系统'">学生表单</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-person-plus me-2" th:if="${student.id == null}"></i>
+            <i class="bi bi-pencil-square me-2" th:if="${student.id != null}"></i>
+            <span th:text="${student.id != null ? '编辑学生' : '添加学生'}">添加学生</span>
+        </h2>
+        <p class="text-muted mb-0">
+            <a th:href="@{/student/list}" class="text-decoration-none">学生管理</a> / 
+            <span th:text="${student.id != null ? '编辑' : '添加'}">添加</span>
+        </p>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${student.id != null ? '/student/update' : '/student/save'}" 
+                  method="post" th:object="${student}" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label required">学号</label>
+                        <input type="text" class="form-control" th:field="*{studentNo}" 
+                               th:classappend="${#fields.hasErrors('studentNo') ? 'is-invalid' : ''}"
+                               required placeholder="请输入学号">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('studentNo')}" 
+                             th:errors="*{studentNo}">学号错误</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">姓名</label>
+                        <input type="text" class="form-control" th:field="*{name}" 
+                               th:classappend="${#fields.hasErrors('name') ? 'is-invalid' : ''}"
+                               required placeholder="请输入姓名">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" 
+                             th:errors="*{name}">姓名错误</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">性别</label>
+                        <select class="form-select" th:field="*{gender}" required>
+                            <option value="">请选择性别</option>
+                            <option value="1">男</option>
+                            <option value="2">女</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">出生日期</label>
+                        <input type="date" class="form-control" th:field="*{birthDate}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">班级</label>
+                        <select class="form-select" th:field="*{classId}">
+                            <option value="">请选择班级</option>
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.className}">班级</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">状态</label>
+                        <select class="form-select" th:field="*{status}" required>
+                            <option value="1">在读</option>
+                            <option value="0">休学</option>
+                            <option value="2">毕业</option>
+                            <option value="3">退学</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" th:field="*{phone}" 
+                               placeholder="请输入联系电话">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" th:field="*{email}" 
+                               placeholder="请输入邮箱">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">家庭住址</label>
+                        <textarea class="form-control" th:field="*{address}" rows="2" 
+                                  placeholder="请输入家庭住址"></textarea>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                    <a th:href="@{/student/list}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-x-lg me-1"></i>取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

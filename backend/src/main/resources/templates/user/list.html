@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>用户管理 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="bi bi-person-gear me-2"></i>用户管理</h2>
+            <p class="text-muted mb-0">管理系统用户</p>
+        </div>
+        <!-- 只有管理员可以添加用户 -->
+        <a th:if="${session.user.role == 0}" th:href="@{/user/add}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>添加用户
+        </a>
+    </div>
+    
+    <!-- 搜索 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/user/list}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" 
+                           placeholder="搜索用户名/姓名">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜索
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a th:href="@{/user/list}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 数据表格 -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>用户名</th>
+                            <th>真实姓名</th>
+                            <th>邮箱</th>
+                            <th>角色</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th class="text-center" style="width: 140px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${page.records}">
+                            <td th:text="${user.username}">admin</td>
+                            <td th:text="${user.realName}">管理员</td>
+                            <td th:text="${user.email} ?: '-'">admin@school.edu</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${user.role == 0 ? 'bg-danger' : (user.role == 1 ? 'bg-primary' : 'bg-info')}"
+                                      th:text="${user.roleName}">管理员</span>
+                            </td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${user.status == 1 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${user.statusName}">启用</span>
+                            </td>
+                            <td th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                            <td class="text-center">
+                                <!-- 只有管理员可以编辑和删除用户 -->
+                                <a th:if="${session.user.role == 0}"
+                                   th:href="@{/user/edit/{id}(id=${user.id})}" 
+                                   class="btn btn-sm btn-outline-primary me-1" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:if="${session.user.role == 0}"
+                                      th:action="@{/user/delete/{id}(id=${user.id})}" method="post" 
+                                      class="d-inline" data-confirm-message="确定要删除该用户吗？">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="删除"
+                                            th:disabled="${user.id == session.user.id}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                <!-- 教师无权限提示 -->
+                                <span th:if="${session.user.role == 1}" 
+                                      class="text-muted small">
+                                    <i class="bi bi-lock"></i> 无权限
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="7" class="text-center text-muted py-4">暂无数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="card-footer" th:if="${page.pages > 1}">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item" th:classappend="${page.current == 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/user/list(page=${page.current - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, page.pages)}"
+                        th:classappend="${i == page.current ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/user/list(page=${i}, keyword=${keyword})}" 
+                           th:text="${i}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.current == page.pages ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/user/list(page=${page.current + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</section>
+</body>
+</html>

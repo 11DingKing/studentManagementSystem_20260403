@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>课程管理 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="bi bi-book me-2"></i>课程管理</h2>
+            <p class="text-muted mb-0">管理课程信息</p>
+        </div>
+        <a th:href="@{/course/add}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>添加课程
+        </a>
+    </div>
+    
+    <!-- 搜索筛选 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/course/list}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" 
+                           placeholder="搜索课程编号/名称/教师">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="courseType">
+                        <option value="">全部类型</option>
+                        <option value="1" th:selected="${courseType == 1}">必修</option>
+                        <option value="2" th:selected="${courseType == 2}">选修</option>
+                        <option value="3" th:selected="${courseType == 3}">公共课</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜索
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a th:href="@{/course/list}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 数据表格 -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>课程编号</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>学时</th>
+                            <th>类型</th>
+                            <th>授课教师</th>
+                            <th>状态</th>
+                            <th class="text-center" style="width: 140px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="course : ${page.records}">
+                            <td th:text="${course.courseCode}">CS101</td>
+                            <td th:text="${course.courseName}">计算机导论</td>
+                            <td th:text="${course.credit}">3.0</td>
+                            <td th:text="${course.hours}">48</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${course.courseType == 1 ? 'bg-danger' : (course.courseType == 2 ? 'bg-info' : 'bg-secondary')}"
+                                      th:text="${course.courseTypeName}">必修</span>
+                            </td>
+                            <td th:text="${course.teacher} ?: '-'">李教授</td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${course.status == 1 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${course.statusName}">开设</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/course/edit/{id}(id=${course.id})}" 
+                                   class="btn btn-sm btn-outline-primary me-1" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/course/delete/{id}(id=${course.id})}" method="post" 
+                                      class="d-inline" data-confirm-message="确定要删除该课程吗？">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="8" class="text-center text-muted py-4">暂无数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="card-footer" th:if="${page.pages > 1}">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item" th:classappend="${page.current == 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/course/list(page=${page.current - 1}, keyword=${keyword}, courseType=${courseType})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, page.pages)}"
+                        th:classappend="${i == page.current ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/course/list(page=${i}, keyword=${keyword}, courseType=${courseType})}" 
+                           th:text="${i}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.current == page.pages ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/course/list(page=${page.current + 1}, keyword=${keyword}, courseType=${courseType})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</section>
+</body>
+</html>

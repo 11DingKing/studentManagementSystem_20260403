@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>班级管理 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="bi bi-building me-2"></i>班级管理</h2>
+            <p class="text-muted mb-0">管理班级信息</p>
+        </div>
+        <a th:href="@{/class/add}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>添加班级
+        </a>
+    </div>
+    
+    <!-- 班级卡片 -->
+    <div class="row g-4">
+        <div class="col-md-4" th:each="clazz : ${classes}">
+            <div class="card class-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1" th:text="${clazz.className}">计算机2401班</h5>
+                            <span class="badge bg-primary" th:text="${clazz.grade}">2024级</span>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary" type="button" 
+                                    data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/class/edit/{id}(id=${clazz.id})}">
+                                        <i class="bi bi-pencil me-2"></i>编辑
+                                    </a>
+                                </li>
+                                <li>
+                                    <form th:action="@{/class/delete/{id}(id=${clazz.id})}" method="post"
+                                          data-confirm-message="确定要删除该班级吗？">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-trash me-2"></i>删除
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="class-info">
+                        <div class="info-item">
+                            <i class="bi bi-book text-muted"></i>
+                            <span th:text="${clazz.major}">计算机科学与技术</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-building text-muted"></i>
+                            <span th:text="${clazz.department}">信息工程学院</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-people text-muted"></i>
+                            <span><span th:text="${clazz.studentCount} ?: 0">0</span> 名学生</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a th:href="@{/student/list(classId=${clazz.id})}" class="btn btn-sm btn-outline-primary w-100">
+                        <i class="bi bi-eye me-1"></i>查看学生
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-12" th:if="${#lists.isEmpty(classes)}">
+            <div class="card">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="bi bi-inbox" style="font-size: 48px;"></i>
+                    <p class="mt-3 mb-0">暂无班级数据</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

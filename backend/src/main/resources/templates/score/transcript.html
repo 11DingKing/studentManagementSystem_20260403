@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>学生成绩单 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="bi bi-file-earmark-text me-2"></i>学生成绩单</h2>
+            <p class="text-muted mb-0">
+                <a th:href="@{/score/list}" class="text-decoration-none">成绩管理</a> / 成绩单
+            </p>
+        </div>
+        <a th:href="@{/score/list}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回
+        </a>
+    </div>
+    
+    <!-- 学生信息 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-muted">学号</div>
+                    <div class="fw-bold" th:text="${student?.studentNo}">2024010101</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">姓名</div>
+                    <div class="fw-bold" th:text="${student?.name}">张三</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">班级</div>
+                    <div class="fw-bold" th:text="${student?.className} ?: '-'">计算机2401班</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">状态</div>
+                    <div>
+                        <span class="badge" 
+                              th:classappend="${student?.status == 1 ? 'bg-success' : 'bg-secondary'}"
+                              th:text="${student?.statusName}">在读</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 成绩列表 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="bi bi-table me-2"></i>成绩明细</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>课程编号</th>
+                            <th>课程名称</th>
+                            <th class="text-center">学分</th>
+                            <th class="text-center">成绩</th>
+                            <th class="text-center">等级</th>
+                            <th>学期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="score : ${scores}">
+                            <td th:text="${score.courseCode}">CS101</td>
+                            <td th:text="${score.courseName}">计算机导论</td>
+                            <td class="text-center" th:text="${score.credit}">3.0</td>
+                            <td class="text-center">
+                                <span class="fw-bold" 
+                                      th:classappend="${score.score >= 60 ? 'text-success' : 'text-danger'}"
+                                      th:text="${score.score}">85</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge"
+                                      th:classappend="${score.score >= 90 ? 'bg-success' : (score.score >= 80 ? 'bg-primary' : (score.score >= 70 ? 'bg-info' : (score.score >= 60 ? 'bg-warning' : 'bg-danger')))}"
+                                      th:text="${score.scoreLevel}">优秀</span>
+                            </td>
+                            <td th:text="${score.semester}">2024-2025-1</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(scores)}">
+                            <td colspan="6" class="text-center text-muted py-4">暂无成绩记录</td>
+                        </tr>
+                    </tbody>
+                    <tfoot th:if="${!#lists.isEmpty(scores)}">
+                        <tr class="table-light">
+                            <td colspan="2" class="fw-bold">合计</td>
+                            <td class="text-center fw-bold" th:text="${#aggregates.sum(scores.![credit])}">0</td>
+                            <td class="text-center fw-bold">
+                                平均: <span th:text="${#numbers.formatDecimal(#aggregates.avg(scores.![score]), 1, 1)}">0</span>
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

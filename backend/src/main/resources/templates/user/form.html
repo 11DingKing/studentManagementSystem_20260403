@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${user.id != null ? '编辑用户' : '添加用户'} + ' - 学生管理系统'">用户表单</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-person-plus me-2" th:if="${user.id == null}"></i>
+            <i class="bi bi-pencil-square me-2" th:if="${user.id != null}"></i>
+            <span th:text="${user.id != null ? '编辑用户' : '添加用户'}">添加用户</span>
+        </h2>
+        <p class="text-muted mb-0">
+            <a th:href="@{/user/list}" class="text-decoration-none">用户管理</a> / 
+            <span th:text="${user.id != null ? '编辑' : '添加'}">添加</span>
+        </p>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${user.id != null ? '/user/update' : '/user/save'}" 
+                  method="post" th:object="${user}" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label required">用户名</label>
+                        <input type="text" class="form-control" th:field="*{username}" 
+                               th:classappend="${#fields.hasErrors('username') ? 'is-invalid' : ''}"
+                               required placeholder="请输入用户名">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" 
+                             th:errors="*{username}">用户名错误</div>
+                    </div>
+                    <div class="col-md-6" th:if="${user.id == null}">
+                        <label class="form-label required">密码</label>
+                        <input type="password" class="form-control" th:field="*{password}" 
+                               required placeholder="请输入密码">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">真实姓名</label>
+                        <input type="text" class="form-control" th:field="*{realName}" 
+                               required placeholder="请输入真实姓名">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" th:field="*{email}" 
+                               placeholder="请输入邮箱">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">角色</label>
+                        <select class="form-select" th:field="*{role}" required>
+                            <!-- 只有管理员可以创建用户，可选管理员和教师 -->
+                            <option value="0">管理员</option>
+                            <option value="1">教师</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">状态</label>
+                        <select class="form-select" th:field="*{status}" required>
+                            <option value="1">启用</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                    <a th:href="@{/user/list}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-x-lg me-1"></i>取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>仪表盘 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h2><i class="bi bi-speedometer2 me-2"></i>仪表盘</h2>
+        <p class="text-muted">系统数据概览</p>
+    </div>
+    
+    <!-- 统计卡片 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-card-primary">
+                <div class="stat-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${studentCount}">0</div>
+                    <div class="stat-label">学生总数</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="text-success"><i class="bi bi-check-circle me-1"></i>在读 <span th:text="${activeStudentCount}">0</span> 人</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-success">
+                <div class="stat-icon">
+                    <i class="bi bi-book-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${courseCount}">0</div>
+                    <div class="stat-label">课程总数</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="text-success"><i class="bi bi-check-circle me-1"></i>开设 <span th:text="${activeCourseCount}">0</span> 门</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-warning">
+                <div class="stat-icon">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${classCount}">0</div>
+                    <div class="stat-label">班级总数</div>
+                </div>
+                <div class="stat-footer">
+                    <a th:href="@{/class/list}" class="text-decoration-none">查看详情 <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-info">
+                <div class="stat-icon">
+                    <i class="bi bi-clipboard-data-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${scoreCount}">0</div>
+                    <div class="stat-label">成绩记录</div>
+                </div>
+                <div class="stat-footer">
+                    <a th:href="@{/score/statistics}" class="text-decoration-none">成绩统计 <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <!-- 成绩分布 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-pie-chart me-2"></i>成绩分布</h5>
+                </div>
+                <div class="card-body">
+                    <div class="score-distribution">
+                        <div class="distribution-item">
+                            <div class="distribution-label">
+                                <span class="badge bg-success">优秀</span>
+                                <span class="text-muted">90分以上</span>
+                            </div>
+                            <div class="distribution-bar">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         th:style="'width: ' + (${scoreDistribution?.excellent} != null ? ${scoreDistribution.excellent} * 5 : 0) + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="distribution-value" th:text="${scoreDistribution?.excellent} ?: 0">0</div>
+                        </div>
+                        <div class="distribution-item">
+                            <div class="distribution-label">
+                                <span class="badge bg-primary">良好</span>
+                                <span class="text-muted">80-89分</span>
+                            </div>
+                            <div class="distribution-bar">
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" role="progressbar" 
+                                         th:style="'width: ' + (${scoreDistribution?.good} != null ? ${scoreDistribution.good} * 5 : 0) + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="distribution-value" th:text="${scoreDistribution?.good} ?: 0">0</div>
+                        </div>
+                        <div class="distribution-item">
+                            <div class="distribution-label">
+                                <span class="badge bg-info">中等</span>
+                                <span class="text-muted">70-79分</span>
+                            </div>
+                            <div class="distribution-bar">
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" role="progressbar" 
+                                         th:style="'width: ' + (${scoreDistribution?.medium} != null ? ${scoreDistribution.medium} * 5 : 0) + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="distribution-value" th:text="${scoreDistribution?.medium} ?: 0">0</div>
+                        </div>
+                        <div class="distribution-item">
+                            <div class="distribution-label">
+                                <span class="badge bg-warning">及格</span>
+                                <span class="text-muted">60-69分</span>
+                            </div>
+                            <div class="distribution-bar">
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning" role="progressbar" 
+                                         th:style="'width: ' + (${scoreDistribution?.pass} != null ? ${scoreDistribution.pass} * 5 : 0) + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="distribution-value" th:text="${scoreDistribution?.pass} ?: 0">0</div>
+                        </div>
+                        <div class="distribution-item">
+                            <div class="distribution-label">
+                                <span class="badge bg-danger">不及格</span>
+                                <span class="text-muted">60分以下</span>
+                            </div>
+                            <div class="distribution-bar">
+                                <div class="progress">
+                                    <div class="progress-bar bg-danger" role="progressbar" 
+                                         th:style="'width: ' + (${scoreDistribution?.fail} != null ? ${scoreDistribution.fail} * 5 : 0) + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="distribution-value" th:text="${scoreDistribution?.fail} ?: 0">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 课程成绩统计 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-bar-chart me-2"></i>课程成绩统计</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>课程名称</th>
+                                    <th class="text-center">人数</th>
+                                    <th class="text-center">平均分</th>
+                                    <th class="text-center">及格率</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="stat : ${courseStatistics}">
+                                    <td th:text="${stat.course_name}">课程名</td>
+                                    <td class="text-center" th:text="${stat.total_count}">0</td>
+                                    <td class="text-center">
+                                        <span class="badge" 
+                                              th:classappend="${stat.avg_score >= 80 ? 'bg-success' : (stat.avg_score >= 60 ? 'bg-warning' : 'bg-danger')}"
+                                              th:text="${#numbers.formatDecimal(stat.avg_score, 1, 1)}">0</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span th:text="${#numbers.formatDecimal(stat.pass_count * 100.0 / stat.total_count, 1, 1)} + '%'">0%</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(courseStatistics)}">
+                                    <td colspan="4" class="text-center text-muted">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-lightning me-2"></i>快捷操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a th:href="@{/student/add}" class="quick-action">
+                                <i class="bi bi-person-plus"></i>
+                                <span>添加学生</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/course/add}" class="quick-action">
+                                <i class="bi bi-journal-plus"></i>
+                                <span>添加课程</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/score/add}" class="quick-action">
+                                <i class="bi bi-clipboard-plus"></i>
+                                <span>录入成绩</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/score/statistics}" class="quick-action">
+                                <i class="bi bi-graph-up"></i>
+                                <span>成绩统计</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

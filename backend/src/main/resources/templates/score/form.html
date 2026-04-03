@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${score.id != null ? '编辑成绩' : '录入成绩'} + ' - 学生管理系统'">成绩表单</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-clipboard-plus me-2" th:if="${score.id == null}"></i>
+            <i class="bi bi-pencil-square me-2" th:if="${score.id != null}"></i>
+            <span th:text="${score.id != null ? '编辑成绩' : '录入成绩'}">录入成绩</span>
+        </h2>
+        <p class="text-muted mb-0">
+            <a th:href="@{/score/list}" class="text-decoration-none">成绩管理</a> / 
+            <span th:text="${score.id != null ? '编辑' : '录入'}">录入</span>
+        </p>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${score.id != null ? '/score/update' : '/score/save'}" 
+                  method="post" th:object="${score}" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label required">学生</label>
+                        <select class="form-select" th:field="*{studentId}" 
+                                th:classappend="${#fields.hasErrors('studentId') ? 'is-invalid' : ''}"
+                                required>
+                            <option value="">请选择学生</option>
+                            <option th:each="s : ${students}" th:value="${s.id}" 
+                                    th:text="${s.studentNo + ' - ' + s.name}">学生</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('studentId')}" 
+                             th:errors="*{studentId}">学生选择错误</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">课程</label>
+                        <select class="form-select" th:field="*{courseId}" required>
+                            <option value="">请选择课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" 
+                                    th:text="${c.courseCode + ' - ' + c.courseName}">课程</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">学期</label>
+                        <input type="text" class="form-control" th:field="*{semester}" 
+                               required placeholder="如: 2024-2025-1" list="semesterList">
+                        <datalist id="semesterList">
+                            <option th:each="s : ${semesters}" th:value="${s}">
+                        </datalist>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">成绩</label>
+                        <input type="number" step="0.1" min="0" max="100" class="form-control" 
+                               th:field="*{score}" required placeholder="0-100">
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                    <a th:href="@{/score/list}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-x-lg me-1"></i>取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

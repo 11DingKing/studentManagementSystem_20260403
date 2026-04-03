@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>成绩管理 - 学生管理系统</title>
+</head>
+<body>
+<section>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="bi bi-clipboard-data me-2"></i>成绩管理</h2>
+            <p class="text-muted mb-0">管理学生成绩信息</p>
+        </div>
+        <div>
+            <a th:href="@{/score/statistics}" class="btn btn-outline-primary me-2">
+                <i class="bi bi-graph-up me-1"></i>成绩统计
+            </a>
+            <a th:href="@{/score/add}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>录入成绩
+            </a>
+        </div>
+    </div>
+    
+    <!-- 搜索筛选 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/score/list}" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" 
+                           placeholder="搜索学号/姓名/课程">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="semester">
+                        <option value="">全部学期</option>
+                        <option th:each="s : ${semesters}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == semester}">学期</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="courseId">
+                        <option value="">全部课程</option>
+                        <option th:each="c : ${courses}" th:value="${c.id}" 
+                                th:text="${c.courseCode + ' - ' + c.courseName}"
+                                th:selected="${c.id == courseId}">课程</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜索
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a th:href="@{/score/list}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 数据表格 -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>课程编号</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>成绩</th>
+                            <th>学期</th>
+                            <th>等级</th>
+                            <th class="text-center" style="width: 140px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="score : ${page.records}">
+                            <td th:text="${score.studentNo}">2024010101</td>
+                            <td>
+                                <a th:href="@{/student/detail/{id}(id=${score.studentId})}" 
+                                   class="text-decoration-none" th:text="${score.studentName}">张三</a>
+                            </td>
+                            <td th:text="${score.courseCode}">CS101</td>
+                            <td th:text="${score.courseName}">计算机导论</td>
+                            <td th:text="${score.credit}">3.0</td>
+                            <td>
+                                <span class="fw-bold" 
+                                      th:classappend="${score.score >= 60 ? 'text-success' : 'text-danger'}"
+                                      th:text="${score.score}">85</span>
+                            </td>
+                            <td th:text="${score.semester}">2024-2025-1</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${score.score >= 90 ? 'bg-success' : (score.score >= 80 ? 'bg-primary' : (score.score >= 70 ? 'bg-info' : (score.score >= 60 ? 'bg-warning' : 'bg-danger')))}"
+                                      th:text="${score.scoreLevel}">优秀</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/score/edit/{id}(id=${score.id})}" 
+                                   class="btn btn-sm btn-outline-primary me-1" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/score/delete/{id}(id=${score.id})}" method="post" 
+                                      class="d-inline" data-confirm-message="确定要删除该成绩吗？">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="9" class="text-center text-muted py-4">暂无数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="card-footer" th:if="${page.pages > 1}">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item" th:classappend="${page.current == 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/score/list(page=${page.current - 1}, keyword=${keyword}, semester=${semester}, courseId=${courseId})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, page.pages)}"
+                        th:classappend="${i == page.current ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/score/list(page=${i}, keyword=${keyword}, semester=${semester}, courseId=${courseId})}" 
+                           th:text="${i}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.current == page.pages ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/score/list(page=${page.current + 1}, keyword=${keyword}, semester=${semester}, courseId=${courseId})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${clazz.id != null ? '编辑班级' : '添加班级'} + ' - 学生管理系统'">班级表单</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-building-add me-2" th:if="${clazz.id == null}"></i>
+            <i class="bi bi-pencil-square me-2" th:if="${clazz.id != null}"></i>
+            <span th:text="${clazz.id != null ? '编辑班级' : '添加班级'}">添加班级</span>
+        </h2>
+        <p class="text-muted mb-0">
+            <a th:href="@{/class/list}" class="text-decoration-none">班级管理</a> / 
+            <span th:text="${clazz.id != null ? '编辑' : '添加'}">添加</span>
+        </p>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${clazz.id != null ? '/class/update' : '/class/save'}" 
+                  method="post" th:object="${clazz}" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label required">班级名称</label>
+                        <input type="text" class="form-control" th:field="*{className}" 
+                               th:classappend="${#fields.hasErrors('className') ? 'is-invalid' : ''}"
+                               required placeholder="如: 计算机2401班">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('className')}" 
+                             th:errors="*{className}">班级名称错误</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">年级</label>
+                        <input type="text" class="form-control" th:field="*{grade}" 
+                               required placeholder="如: 2024级">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">专业</label>
+                        <input type="text" class="form-control" th:field="*{major}" 
+                               required placeholder="如: 计算机科学与技术">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required">院系</label>
+                        <input type="text" class="form-control" th:field="*{department}" 
+                               required placeholder="如: 信息工程学院">
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                    <a th:href="@{/class/list}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-x-lg me-1"></i>取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>
